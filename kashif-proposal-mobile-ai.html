@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kashif Murtaza — Mobile App & AI Chatbot Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root {
+  --ink:     #05070F;
+  --deep:    #080B16;
+  --panel:   #0D1120;
+  --lift:    #121828;
+  --rim:     rgba(255,255,255,0.06);
+  --rim2:    rgba(255,255,255,0.1);
+  --iris:    #7B6EF6;
+  --iris-lt: #A99CF8;
+  --gold:    #F0C060;
+  --sky:     #4ECDC4;
+  --white:   #FFFFFF;
+  --fog:     #8892A4;
+  --body:    #C8D0DC;
+  --glow-iris: rgba(123,110,246,0.22);
+  --glow-gold: rgba(240,192,96,0.15);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--ink);
+  color: var(--body);
+  font-family: 'Cabinet Grotesk', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── Ambient orbs ─── */
+.orb-wrap {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.orb-a {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--iris) 0%, transparent 70%);
+  top: -200px; left: -100px;
+  animation-duration: 20s;
+}
+.orb-b {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+  bottom: 10%; right: -150px;
+  animation-duration: 25s; animation-delay: -8s;
+}
+.orb-c {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, var(--sky) 0%, transparent 70%);
+  top: 50%; left: 30%;
+  animation-duration: 30s; animation-delay: -14s;
+  opacity: 0.15;
+}
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(40px, 60px) scale(1.08); }
+}
+
+/* ─── Canvas ─── */
+#cvs {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; opacity: 0.6;
+}
+
+/* ─── Utility ─── */
+.z1  { position: relative; z-index: 1; }
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ─── Reveal ─── */
+.r {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(.22,1,.36,1),
+              transform 0.7s cubic-bezier(.22,1,.36,1);
+}
+.r.on { opacity: 1; transform: none; }
+.r[data-d="1"] { transition-delay: 0.08s; }
+.r[data-d="2"] { transition-delay: 0.16s; }
+.r[data-d="3"] { transition-delay: 0.24s; }
+.r[data-d="4"] { transition-delay: 0.32s; }
+
+/* ─── Nav ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s, background 0.3s;
+}
+nav.scrolled {
+  background: rgba(5,7,15,0.85);
+  border-color: var(--rim);
+}
+.nav-logo {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+.nav-logo span { color: var(--iris-lt); }
+.nav-cta {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--iris);
+  color: var(--white);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 13px; font-weight: 700;
+  padding: 9px 20px;
+  border-radius: 100px;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover {
+  background: var(--iris-lt);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(123,110,246,0.4);
+}
+
+/* ─── Hero ─── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 120px 0 80px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--iris-lt);
+  background: rgba(123,110,246,0.12);
+  border: 1px solid rgba(123,110,246,0.28);
+  padding: 6px 14px; border-radius: 100px;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: heroIn 0.6s cubic-bezier(.22,1,.36,1) forwards 0.15s;
+}
+.chip i {
+  width: 5px; height: 5px;
+  background: var(--iris-lt);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--iris-lt);
+  animation: blink 2s ease infinite;
+}
+@keyframes blink {
+  0%,100%{opacity:1;} 50%{opacity:0.3;}
+}
+@keyframes heroIn {
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:none;}
+}
+
+.hero-hl {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(44px, 7.5vw, 80px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--white);
+  opacity: 0;
+  animation: heroIn 0.7s cubic-bezier(.22,1,.36,1) forwards 0.3s;
+}
+.hero-hl .line2 {
+  display: block;
+  background: linear-gradient(110deg, var(--iris-lt) 0%, var(--sky) 60%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200%;
+  animation: heroIn 0.7s cubic-bezier(.22,1,.36,1) forwards 0.3s,
+             shimmer 5s linear infinite 1s;
+}
+@keyframes shimmer {
+  0%{background-position:0% 50%;}
+  100%{background-position:200% 50%;}
+}
+
+.hero-sub {
+  margin-top: 28px;
+  font-size: 18px; font-weight: 400;
+  color: var(--fog);
+  max-width: 520px; line-height: 1.7;
+  opacity: 0;
+  animation: heroIn 0.7s cubic-bezier(.22,1,.36,1) forwards 0.5s;
+}
+
+.hero-btns {
+  margin-top: 48px;
+  display: flex; gap: 14px; flex-wrap: wrap;
+  opacity: 0;
+  animation: heroIn 0.7s cubic-bezier(.22,1,.36,1) forwards 0.65s;
+}
+.btn-main {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--iris), var(--sky));
+  color: var(--white);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 14px; font-weight: 700;
+  padding: 15px 30px; border-radius: 12px;
+  text-decoration: none; letter-spacing: 0.01em;
+  box-shadow: 0 4px 24px rgba(123,110,246,0.35);
+  transition: transform 0.22s, box-shadow 0.22s;
+}
+.btn-main:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(123,110,246,0.5);
+}
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--rim2);
+  color: var(--body);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 14px; font-weight: 500;
+  padding: 15px 28px; border-radius: 12px;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.btn-ghost:hover {
+  border-color: var(--iris-lt);
+  color: var(--iris-lt);
+  background: rgba(123,110,246,0.06);
+}
+
+/* ─── Metric strip ─── */
+.metrics {
+  margin: 80px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  border: 1px solid var(--rim2);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+}
+.metric {
+  padding: 36px 28px;
+  text-align: center;
+  position: relative;
+  transition: background 0.3s;
+}
+.metric:not(:last-child)::after {
+  content:'';
+  position:absolute; right:0; top:20%; bottom:20%;
+  width:1px; background: var(--rim2);
+}
+.metric:hover { background: var(--lift); }
+.metric-val {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 48px; font-weight: 800;
+  line-height: 1; letter-spacing: -0.03em;
+  color: var(--white);
+}
+.metric-val sup {
+  font-size: 28px; color: var(--iris-lt);
+  vertical-align: super; font-weight: 700;
+}
+.metric-lbl {
+  margin-top: 8px;
+  font-size: 13px; font-weight: 500;
+  color: var(--fog);
+  letter-spacing: 0.02em;
+}
+
+/* ─── Section shells ─── */
+.sec { padding: 100px 0; }
+.sec-top { margin-bottom: 56px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--iris-lt); margin-bottom: 18px;
+}
+.eyebrow::before {
+  content:'';
+  display:block;
+  width:20px; height:1px;
+  background: var(--iris-lt);
+}
+.sec-title {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(28px, 4.5vw, 44px);
+  font-weight: 800;
+  color: var(--white); line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.sec-body {
+  margin-top: 16px;
+  font-size: 16px; color: var(--fog);
+  max-width: 580px; line-height: 1.8;
+}
+
+/* ─── Challenge cards ─── */
+.chall-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.chall-card {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.chall-card::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(circle at 20% 20%, var(--glow-iris), transparent 65%);
+  opacity:0; transition: opacity 0.4s;
+}
+.chall-card:hover { border-color: rgba(123,110,246,0.35); transform: translateY(-4px); }
+.chall-card:hover::before { opacity: 1; }
+.chall-card:nth-child(2)::before {
+  background: radial-gradient(circle at 20% 20%, var(--glow-gold), transparent 65%);
+}
+.chall-card:nth-child(2):hover { border-color: rgba(240,192,96,0.3); }
+.cc-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 22px; margin-bottom: 22px;
+  background: rgba(123,110,246,0.12);
+  border: 1px solid rgba(123,110,246,0.2);
+}
+.chall-card:nth-child(2) .cc-icon {
+  background: rgba(240,192,96,0.1);
+  border-color: rgba(240,192,96,0.2);
+}
+.cc-title {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--white); margin-bottom: 12px;
+}
+.cc-text {
+  font-size: 14px; color: var(--fog); line-height: 1.75;
+}
+
+/* ─── Timeline ─── */
+.timeline {
+  position: relative;
+  padding-left: 28px;
+}
+.timeline::before {
+  content:'';
+  position:absolute; left:0; top:8px; bottom:8px;
+  width:1px;
+  background: linear-gradient(to bottom, var(--iris), var(--sky), transparent);
+}
+.tl-item {
+  position: relative;
+  padding: 0 0 48px 36px;
+}
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot {
+  position:absolute; left:-5px; top:4px;
+  width:11px; height:11px;
+  border-radius:50%;
+  background: var(--iris);
+  box-shadow: 0 0 10px rgba(123,110,246,0.6);
+  border: 2px solid var(--ink);
+}
+.tl-week {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--iris-lt); margin-bottom: 8px;
+}
+.tl-title {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--white); margin-bottom: 8px;
+}
+.tl-text {
+  font-size: 14px; color: var(--fog); line-height: 1.75;
+  max-width: 540px;
+}
+
+/* ─── Portfolio ─── */
+.port-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.port-card {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 32px;
+  display: flex; flex-direction: column;
+  transition: border-color 0.3s, transform 0.3s, background 0.3s;
+  position: relative; overflow: hidden;
+}
+.port-card::after {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--iris), var(--sky));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+}
+.port-card:hover {
+  border-color: var(--rim2);
+  background: var(--lift);
+  transform: translateY(-4px);
+}
+.port-card:hover::after { transform: scaleX(1); }
+.pc-tag {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--sky); margin-bottom: 12px;
+}
+.pc-name {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 20px; font-weight: 800;
+  color: var(--white); margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.pc-desc {
+  font-size: 13px; color: var(--fog);
+  line-height: 1.7; margin-bottom: 22px; flex:1;
+}
+.pc-links {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.pc-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600;
+  color: var(--iris-lt);
+  background: rgba(123,110,246,0.1);
+  border: 1px solid rgba(123,110,246,0.2);
+  padding: 6px 14px; border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.pc-link:hover {
+  background: rgba(123,110,246,0.22);
+  border-color: rgba(123,110,246,0.45);
+  transform: translateY(-1px);
+}
+
+/* ─── Question ─── */
+.q-block {
+  background: var(--panel);
+  border: 1px solid rgba(123,110,246,0.22);
+  border-radius: 20px;
+  padding: 48px;
+  position: relative; overflow: hidden;
+}
+.q-block::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, var(--iris), var(--sky), transparent);
+}
+.q-block::after {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 60% 0%, rgba(123,110,246,0.1), transparent 60%);
+  pointer-events:none;
+}
+.q-eyebrow {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--iris-lt); margin-bottom: 20px;
+  display:flex; align-items:center; gap:8px;
+}
+.q-eyebrow::before { content:'?'; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:rgba(123,110,246,0.2); border:1px solid rgba(123,110,246,0.35); font-size:12px; }
+.q-text {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(18px, 2.8vw, 24px);
+  font-weight: 700; color: var(--white);
+  line-height: 1.45; position:relative; z-index:1;
+}
+
+/* ─── Footer CTA ─── */
+.footer-cta {
+  padding: 100px 0;
+  text-align: center;
+  border-top: 1px solid var(--rim);
+  position: relative; overflow: hidden;
+}
+.footer-cta::before {
+  content:'';
+  position:absolute; left:50%; top:-120px; transform:translateX(-50%);
+  width:600px; height:300px;
+  background: radial-gradient(ellipse at center, rgba(123,110,246,0.18), transparent 70%);
+  pointer-events:none;
+}
+.fc-title {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(30px, 5vw, 52px);
+  font-weight: 800; color: var(--white);
+  letter-spacing: -0.025em; line-height: 1.1;
+  margin-bottom: 16px; position:relative; z-index:1;
+}
+.fc-sub {
+  font-size: 16px; color: var(--fog);
+  margin-bottom: 40px; position:relative; z-index:1;
+}
+
+/* ─── Divider ─── */
+.div-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rim2) 30%, var(--rim2) 70%, transparent);
+}
+
+/* ─── Responsive ─── */
+@media(max-width:640px){
+  .chall-grid,.port-grid { grid-template-columns:1fr; }
+  .metrics { grid-template-columns:1fr; }
+  .metric:not(:last-child)::after { display:none; }
+  .metric { border-bottom:1px solid var(--rim2); }
+  .metric:last-child { border-bottom:none; }
+  .q-block { padding:32px 24px; }
+  .hero { padding: 100px 0 60px; }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .r { opacity:1; transform:none; transition:none; }
+  .orb { animation:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient -->
+<div class="orb-wrap">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+</div>
+<canvas id="cvs"></canvas>
+
+<!-- Nav -->
+<nav id="nav">
+  <div class="nav-logo z1">Kashif<span>.</span>dev</div>
+  <a href="https://www.upwork.com/freelancers/~0190fffd7807e3ad76" target="_blank" class="nav-cta z1">Hire on Upwork ↗</a>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero z1">
+  <div class="wrap">
+    <div class="chip"><i></i> Mobile App & AI Chatbot Proposal</div>
+    <h1 class="hero-hl">
+      Two complex builds.<br>
+      <span class="line2">One expert. On time.</span>
+    </h1>
+    <p class="hero-sub">A parallel-track delivery plan for your web-to-native migration and AI chatbot — built clean, shipped on schedule, zero excuses.</p>
+    <div class="hero-btns">
+      <a href="https://www.upwork.com/freelancers/~0190fffd7807e3ad76" target="_blank" class="btn-main">View Upwork Profile ↗</a>
+      <a href="#plan" class="btn-ghost">See the Delivery Plan</a>
+    </div>
+
+    <div class="metrics r">
+      <div class="metric">
+        <div class="metric-val">8<sup>+</sup></div>
+        <div class="metric-lbl">Years in Mobile Dev</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">20<sup>+</sup></div>
+        <div class="metric-lbl">Live Apps Shipped</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">100<sup>%</sup></div>
+        <div class="metric-lbl">Client Satisfaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ══ CHALLENGE ══ -->
+<section class="sec z1">
+  <div class="wrap">
+    <div class="sec-top">
+      <div class="eyebrow r">The Challenge</div>
+      <h2 class="sec-title r" data-d="1">Two fundamentally different<br>builds. One tight window.</h2>
+      <p class="sec-body r" data-d="2">Most developers handle these sequentially — and that kills your timeline. The real challenge is running a web-to-native migration and a standalone AI chatbot in true parallel, without quality loss on either track.</p>
+    </div>
+    <div class="chall-grid">
+      <div class="chall-card r" data-d="1">
+        <div class="cc-icon">📱</div>
+        <div class="cc-title">App 1 — Web to Native</div>
+        <div class="cc-text">Your existing web app rebuilt as a true native experience using Flutter. Preserving your UX logic while unlocking device-native performance, offline capability, and full App Store distribution.</div>
+      </div>
+      <div class="chall-card r" data-d="2">
+        <div class="cc-icon">🤖</div>
+        <div class="cc-title">App 2 — AI Chatbot</div>
+        <div class="cc-text">A standalone AI-native app with LLM API integration, contextual conversation flows, and an interface built for daily retention — not just a thin wrapper around a model API.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ══ PLAN ══ -->
+<section class="sec z1" id="plan">
+  <div class="wrap">
+    <div class="sec-top">
+      <div class="eyebrow r">Delivery Plan</div>
+      <h2 class="sec-title r" data-d="1">10 to 12 weeks.<br>Both apps. Store-ready.</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item r" data-d="1">
+        <div class="tl-dot"></div>
+        <div class="tl-week">Week 1</div>
+        <div class="tl-title">Discovery & API Audit</div>
+        <div class="tl-text">Deep review of your web app architecture, endpoint mapping, and chatbot LLM provider decision. Nothing is built until the blueprint is locked and agreed.</div>
+      </div>
+      <div class="tl-item r" data-d="2">
+        <div class="tl-dot"></div>
+        <div class="tl-week">Weeks 2 to 8</div>
+        <div class="tl-title">Parallel Sprint Tracks</div>
+        <div class="tl-text">Flutter migration and AI chatbot developed on simultaneous tracks. Weekly builds pushed to TestFlight and Firebase App Distribution so you can test on your own device every Friday.</div>
+      </div>
+      <div class="tl-item r" data-d="3">
+        <div class="tl-dot"></div>
+        <div class="tl-week">Weeks 9 to 10</div>
+        <div class="tl-title">QA & Performance Pass</div>
+        <div class="tl-text">Cross-device testing, AI response latency optimization, edge case handling, and UX refinements based on your direct feedback before final submission.</div>
+      </div>
+      <div class="tl-item r" data-d="4">
+        <div class="tl-dot"></div>
+        <div class="tl-week">Weeks 11 to 12</div>
+        <div class="tl-title">Store Submission</div>
+        <div class="tl-text">App Store and Google Play submissions for both apps — metadata, screenshots, compliance review, and approval follow-ups handled completely end to end.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ══ PORTFOLIO ══ -->
+<section class="sec z1">
+  <div class="wrap">
+    <div class="sec-top">
+      <div class="eyebrow r">Proof of Work</div>
+      <h2 class="sec-title r" data-d="1">Already live. Already proven.</h2>
+      <p class="sec-body r" data-d="2">Four apps directly relevant to your two builds — native cross-platform delivery and AI-native UX both covered.</p>
+    </div>
+    <div class="port-grid">
+      <div class="port-card r" data-d="1">
+        <div class="pc-tag">Flutter · Cross Platform</div>
+        <div class="pc-name">Challe Activity</div>
+        <div class="pc-desc">Real-time activity tracking app with native device sync on iOS and Android. A direct mirror of your web-to-native conversion requirement.</div>
+        <div class="pc-links">
+          <a href="https://play.google.com/store/apps/details?id=com.cas.challe&hl=en_US" target="_blank" class="pc-link">▶ Google Play</a>
+          <a href="https://apps.apple.com/us/app/challe-activity/id6504609067" target="_blank" class="pc-link">🍎 App Store</a>
+        </div>
+      </div>
+      <div class="port-card r" data-d="2">
+        <div class="pc-tag">AI Native · iOS</div>
+        <div class="pc-name">Comet</div>
+        <div class="pc-desc">AI-powered discovery app with intelligent recommendations and a conversational interface. Built precisely like your standalone chatbot requirement.</div>
+        <div class="pc-links">
+          <a href="https://apps.apple.com/pk/app/comet-what-to-do-right-now/id6505089727" target="_blank" class="pc-link">🍎 App Store</a>
+        </div>
+      </div>
+      <div class="port-card r" data-d="1">
+        <div class="pc-tag">React Native · Marketplace</div>
+        <div class="pc-name">Sand Caddie</div>
+        <div class="pc-desc">Beach rental marketplace with native booking flows, real-time availability, and dual-platform deployment on iOS and Android.</div>
+        <div class="pc-links">
+          <a href="https://play.google.com/store/apps/details?id=com.sandcaddie&hl=en_US" target="_blank" class="pc-link">▶ Google Play</a>
+          <a href="https://apps.apple.com/pk/app/sand-caddie-beach-rental/id6502660470" target="_blank" class="pc-link">🍎 App Store</a>
+        </div>
+      </div>
+      <div class="port-card r" data-d="2">
+        <div class="pc-tag">Flutter · Productivity</div>
+        <div class="pc-name">ReminderLink</div>
+        <div class="pc-desc">Smart reminder app with cross-platform push notifications and a clean, optimized UX across both iOS and Android environments.</div>
+        <div class="pc-links">
+          <a href="https://apps.apple.com/us/app/reminderlink/id6479702306" target="_blank" class="pc-link">🍎 App Store</a>
+          <a href="https://play.google.com/store/apps/details?id=com.link.reminder&hl=en" target="_blank" class="pc-link">▶ Google Play</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ══ QUESTION ══ -->
+<section class="sec z1">
+  <div class="wrap">
+    <div class="eyebrow r">Before We Start</div>
+    <div class="q-block r" data-d="1">
+      <div class="q-eyebrow">One Key Question</div>
+      <p class="q-text">For the AI chatbot, do you have a preferred LLM provider in mind — OpenAI, Gemini, or Claude — or is the architecture still open? That single decision shapes the entire backend stack, integration approach, and cost structure from day one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER CTA ══ -->
+<section class="footer-cta z1">
+  <div class="wrap">
+    <h2 class="fc-title r">Ready to move forward?</h2>
+    <p class="fc-sub r" data-d="1">Reply today. A full sprint plan lands in your inbox within 24 hours.</p>
+    <a href="https://www.upwork.com/freelancers/~0190fffd7807e3ad76" target="_blank" class="btn-main r" data-d="2">Hire Kashif on Upwork ↗</a>
+  </div>
+</section>
+
+<script>
+/* ── Scroll nav ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+/* ── Reveal ── */
+const els = document.querySelectorAll('.r');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+els.forEach(el => io.observe(el));
+
+/* ── Subtle star field ── */
+const cvs = document.getElementById('cvs');
+const ctx = cvs.getContext('2d');
+let W, H, stars = [];
+
+function resize() {
+  W = cvs.width  = window.innerWidth;
+  H = cvs.height = window.innerHeight;
+}
+
+function mkStars() {
+  stars = [];
+  const n = Math.floor((W * H) / 14000);
+  for (let i = 0; i < n; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 0.8 + 0.2,
+      a: Math.random() * 0.5 + 0.1,
+      ta: Math.random() * 0.5 + 0.1,
+      speed: Math.random() * 0.008 + 0.002
+    });
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    s.a += (s.ta - s.a) * s.speed;
+    if (Math.abs(s.a - s.ta) < 0.01) s.ta = Math.random() * 0.5 + 0.05;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,210,255,${s.a})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', () => { resize(); mkStars(); }, { passive: true });
+resize(); mkStars(); draw();
+</script>
+</body>
+</html>
